@@ -105,12 +105,12 @@ function cataloguePage() {
       <h1 class="sr-only">Puzzles</h1>
       <section class="toolbar ui-toolbar" aria-label="Search and sorting controls">
         <label class="search-control ui-field ui-field--search" for="puzzle-search">
-          <span>Search</span>
+          <span class="sr-only">Search</span>
           <input id="puzzle-search" type="search" autocomplete="off" placeholder="Title or puzzle type">
           <kbd>⌘K</kbd>
         </label>
         <label class="sort-control ui-field" for="sort-select">
-          <span>Sort</span>
+          <span class="sr-only">Sort</span>
           <select id="sort-select" data-ui-select>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>

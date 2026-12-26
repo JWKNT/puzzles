@@ -196,6 +196,23 @@
     }
   });
 
+  if (typeof ResizeObserver === "function") {
+    const toolbar = document.querySelector(".toolbar");
+    const headings = document.querySelector(".puzzle-table thead");
+    const positionControls = () => {
+      const height = toolbar.offsetHeight;
+      const pin = window.innerWidth > 780 && window.innerHeight >= 640 && height < window.innerHeight / 4;
+      toolbar.classList.toggle("is-pinned", pin);
+      const style = document.documentElement.style;
+      style.setProperty("--search-height", (pin ? height : 0) + "px");
+      style.setProperty("--heading-height", headings.offsetHeight + "px");
+    };
+    const observer = new ResizeObserver(positionControls);
+    observer.observe(toolbar);
+    observer.observe(headings);
+    window.addEventListener("resize", positionControls);
+  }
+
   renderFilters();
   restoreState();
   render();

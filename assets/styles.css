@@ -5,6 +5,24 @@ body { padding-bottom: 3rem; font-size: 1rem; line-height: 1.55; }
 .page-shell { width: var(--site-frame-width); margin-inline: auto; }
 .page-shell { padding-top: 24px; }
 .toolbar { margin-bottom: 24px; }
+/* Reserve the actual height of a wrapped search bar. Keep the table headings,
+   keyboard focus and tag list below it while browsing the archive. */
+@media screen and (min-width: 781px) and (min-height: 640px) {
+  html:has(.catalogue-page) { scroll-padding-block-start: calc(var(--search-height, 0px) + var(--heading-height, 0px) + .75rem); }
+  body.catalogue-page { padding-bottom: .7rem; }
+  .catalogue-page .toolbar {
+    padding-block: .8rem;
+    margin-block: -.8rem .7rem;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .catalogue-page .toolbar.is-pinned { position: sticky; top: 0; z-index: 4; }
+  .puzzle-table.ui-table > thead { top: var(--search-height, 0px); }
+  .archive .filters {
+    top: calc(var(--search-height, 0px) + .7rem);
+    max-height: calc(100dvh - var(--search-height, 0px) - 1.4rem);
+  }
+}
 .grid-toggle { display: inline-flex; gap: .45rem; align-items: center; min-height: var(--control-size); font: var(--text-ui)/1.4 var(--ui); cursor: pointer; }
 .grid-toggle input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--blue-dark); }
 .search-control { position: relative; }
@@ -158,6 +176,12 @@ body { padding-bottom: 3rem; font-size: 1rem; line-height: 1.55; }
 .with-grids .puzzle-name:is(:hover, :focus-visible) img { border-color: var(--blue); }
 .with-grids .row-tags { column-gap: .75rem; }
 .with-grids time { margin-top: auto; font-size: var(--text-ui); }
+@container (min-width: 55rem) {
+  .puzzle-cards.with-grids { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+  .with-grids .puzzle-card { gap: .3rem; padding-bottom: .8rem; }
+  .with-grids .puzzle-name img { margin-bottom: .65rem; padding: .4rem; }
+  .with-grids time { font-size: var(--text-meta); font-family: var(--mono); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .filters { transition: none; }

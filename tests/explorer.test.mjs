@@ -103,3 +103,20 @@ test("clearing an empty result moves focus away from its disappearing reset", ()
   assert.equal(ui.get("#empty-state").hidden, true);
   assert.equal(ui.document.activeElement, ui.get("#puzzle-search"));
 });
+
+test("diagram view keeps sorting and filtering, and its URL restores the view", () => {
+  const ui = explorer("?view=grids&tag=Arrow");
+  const toggle = ui.get("#show-grids");
+  assert.equal(toggle.checked, true);
+  assert.equal(ui.get(".puzzle-table-wrap").hidden, true);
+  assert.match(ui.get("#puzzle-cards").innerHTML, /First/);
+  assert.doesNotMatch(ui.get("#puzzle-cards").innerHTML, /Second/);
+  toggle.checked = false;
+  toggle.fire("change");
+  assert.equal(ui.get(".puzzle-table-wrap").hidden, false);
+  assert.equal(ui.location.searchParams.has("view"), false);
+  assert.equal(ui.location.searchParams.get("tag"), "Arrow");
+  toggle.checked = true;
+  toggle.fire("change");
+  assert.equal(ui.location.searchParams.get("view"), "grids");
+});

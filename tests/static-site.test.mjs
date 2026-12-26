@@ -199,3 +199,14 @@ test('every generated route retains native Home in the existing header', async (
     assert.match(html, /<header class="site-header site-header--identity">[\s\S]*?<span class="site-utility-pair"><a class="site-home"[^>]*aria-label="Home — jehlp.net"[\s\S]*?<\/a><button[^>]*data-theme-toggle/, path);
   }
 });
+
+test("all grid previews and full-size links use the main diagram after the example", async () => {
+  const script = await readFile(new URL("../data/puzzles.js", import.meta.url), "utf8");
+  const catalogue = JSON.parse(script.slice(script.indexOf("["), script.lastIndexOf("]") + 1));
+  for (const {slug, diagram} of catalogue) {
+    const page = await readFile(new URL(`../${slug}/index.html`, import.meta.url), "utf8");
+    const first = page.split('class="puzzle-sheet-body">')[1].match(/<img [^>]*src="\.\.\/([^"]+)"/)[1];
+    assert.equal(diagram, first, slug);
+    assert.ok(page.includes(`class="grid-link" href="../${diagram}"`), slug);
+  }
+});

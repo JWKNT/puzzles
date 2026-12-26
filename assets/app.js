@@ -6,6 +6,7 @@
   const elements = {
     search: document.querySelector("#puzzle-search"),
     sort: document.querySelector("#sort-select"),
+    grids: document.querySelector("#show-grids"),
     filterGroups: document.querySelector("#filter-groups"),
     rows: document.querySelector("#puzzle-rows"),
     cards: document.querySelector("#puzzle-cards"),
@@ -82,6 +83,16 @@
   }
 
   function cardMarkup(puzzle) {
+    if (elements.grids.checked) {
+      return `<article class="puzzle-card">
+        <a class="puzzle-name" href="${escapeHtml(puzzle.slug)}/">
+          ${puzzle.diagram ? `<img src="${escapeHtml(puzzle.diagram)}" loading="lazy" alt="">` : ""}
+          ${escapeHtml(puzzle.title)}
+        </a>
+        <div class="row-tags">${tagsMarkup(puzzle.tags)}</div>
+        <time datetime="${escapeHtml(puzzle.published)}">${escapeHtml(formatDate(puzzle.published))}</time>
+      </article>`;
+    }
     return `<article class="puzzle-card">
       <a class="puzzle-name" href="${escapeHtml(puzzle.slug)}/">${escapeHtml(puzzle.title)}</a>
       <a class="row-arrow" href="${escapeHtml(puzzle.slug)}/" aria-label="Open ${escapeHtml(puzzle.title)}">→</a>
@@ -100,6 +111,7 @@
   function syncUrl() {
     const params = new URLSearchParams();
     if (state.query) params.set("q", state.query);
+    if (elements.grids.checked) params.set("view", "grids");
     if (state.sort !== "newest") params.set("sort", state.sort);
     if (state.tags.size) params.set("tag", [...state.tags].join(","));
     history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
@@ -109,7 +121,8 @@
     const current = filteredPuzzles();
     elements.rows.innerHTML = current.map(rowMarkup).join("");
     elements.cards.innerHTML = current.map(cardMarkup).join("");
-    elements.table.hidden = current.length === 0;
+    elements.cards.className = elements.grids.checked ? "puzzle-cards with-grids" : "puzzle-cards";
+    elements.table.hidden = current.length === 0 || elements.grids.checked;
     elements.cards.hidden = current.length === 0;
     elements.empty.hidden = current.length !== 0;
     elements.status.className = state.tags.size || state.query.trim() ? "result-status" : "sr-only";
@@ -151,6 +164,7 @@
   function restoreState() {
     const params = new URLSearchParams(location.search);
     state.query = params.get("q") || "";
+    elements.grids.checked = params.get("view") === "grids";
     state.sort = ["newest", "oldest", "title"].includes(params.get("sort")) ? params.get("sort") : "newest";
     (params.get("tag") || "").split(",").filter(Boolean).forEach((tag) => state.tags.add(tag));
     elements.search.value = state.query;
@@ -171,6 +185,7 @@
   });
   elements.search.addEventListener("input", () => { state.query = elements.search.value; render(); });
   elements.sort.addEventListener("change", () => { state.sort = elements.sort.value; render(); });
+  elements.grids.addEventListener("change", render);
   elements.reset.addEventListener("click", reset);
   elements.emptyReset.addEventListener("click", reset);
   document.addEventListener("keydown", (event) => {

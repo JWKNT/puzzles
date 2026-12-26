@@ -56,7 +56,7 @@ function mainDiagram(puzzle, html) {
   const src = (html.split('<div class="puzzle-sheet-body">')[1] || "").match(/<img\b[^>]*\bsrc="\.\.\/(puzzles\/[^"]+\.png)"/);
   if (!src) return CARD;
   const png = readFileSync(join(root, src[1]));
-  return { src: `https://jehlp.net/puzzles/${src[1]}`, width: png.readUInt32BE(16), height: png.readUInt32BE(20), alt: `${puzzle.title}: puzzle diagram` };
+  return { file: src[1], src: `https://jehlp.net/puzzles/${src[1]}`, width: png.readUInt32BE(16), height: png.readUInt32BE(20), alt: `${puzzle.title}: puzzle diagram` };
 }
 
 // The first sentence of the rules, for search results and link previews.
@@ -81,7 +81,7 @@ ${previewTags(title, description, canonical, image)}` : ""}    <link rel="icon" 
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261225">
+    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261225b">
   </head>
   <body class="${bodyClass}" data-site-tone="ochre">
     <header class="site-header site-header--identity">
@@ -117,6 +117,7 @@ function cataloguePage() {
             <option value="title">A–Z</option>
           </select>
         </label>
+        <label class="grid-toggle"><input type="checkbox" id="show-grids"> Show grids</label>
         <button class="filter-toggle" id="filter-toggle" type="button" data-disclosure="(max-width: 780px)" aria-controls="filters" aria-expanded="false" hidden>Tags <span id="active-filter-count">0</span></button>
         <button class="text-button toolbar-reset" id="reset-filters" type="button">Reset</button>
       </section>
@@ -151,8 +152,8 @@ function cataloguePage() {
         </section>
       </section>
     </main>
-    <script src="data/puzzles.js"></script>
-    <script src="assets/app.js?v=20261225"></script>`,
+    <script src="data/puzzles.js?v=20261225b"></script>
+    <script src="assets/app.js?v=20261225b"></script>`,
   });
 }
 
@@ -168,12 +169,12 @@ function puzzlePage(puzzle, index) {
     ? `<a href="../${escapeHtml(item.slug)}/"><span>${label}</span>${escapeHtml(item.title)}</a>`
     : "<span></span>";
 
-  const content = puzzleContent(puzzle);
+  const { content, diagram } = sheets[index];
   return pageShell({
     title: `${puzzle.title} · Puzzles`,
     description: firstSentence(puzzle.contentHtml) || `Rules and puzzle for ${puzzle.title}.`,
     canonical: `${puzzle.slug}/`,
-    image: mainDiagram(puzzle, content),
+    image: diagram,
     assetPrefix: "../",
     bodyClass: "detail-page",
     body: `    <main class="detail-shell">
@@ -181,6 +182,7 @@ function puzzlePage(puzzle, index) {
         <h1>${escapeHtml(puzzle.title)}</h1>
         <div class="detail-tags" aria-label="Puzzle types">${tagMarkup(tags)}</div>
         <time datetime="${escapeHtml(puzzle.published)}">${escapeHtml(formatDate(puzzle.published))}</time>
+        ${diagram === CARD ? "" : `<a class="grid-link" href="../${escapeHtml(diagram.file)}">Full grid</a>`}
         <a class="source-link" href="${escapeHtml(puzzle.sourceUrl)}" target="_blank" rel="noreferrer">Original <span class="ui-link-arrow" aria-hidden="true"></span></a>
       </header>
       <article class="puzzle-content">
@@ -194,12 +196,20 @@ ${content}
   });
 }
 
-const summaries = puzzles.map((puzzle) => ({
+// Use the same curated main diagram on the index and the detail page.
+// A reference chart or a worked example can also be present in the source.
+const sheets = puzzles.map((puzzle) => {
+  const content = puzzleContent(puzzle);
+  return { content, diagram: mainDiagram(puzzle, content) };
+});
+
+const summaries = puzzles.map((puzzle, index) => ({
   slug: puzzle.slug,
   title: puzzle.title,
   published: puzzle.published,
   year: Number(puzzle.published.slice(0, 4)),
   tags: displayTags(puzzle),
+  diagram: sheets[index].diagram.file || "",
 }));
 
 await mkdir(join(root, "assets"), { recursive: true });

@@ -81,7 +81,7 @@ ${previewTags(title, description, canonical, image)}` : ""}    <link rel="icon" 
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261226-sheet">
+    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=${bodyClass === "catalogue-page" ? "20261226-tags" : "20261226-sheet"}">
   </head>
   <body class="${bodyClass}" data-site-tone="ochre">
     <header class="site-header site-header--identity">
@@ -126,6 +126,7 @@ function cataloguePage() {
         <aside class="filters" id="filters" aria-label="Puzzle type filters">
           <div class="filter-heading">
             <h2>Tags</h2>
+            <span class="count-heading">Matches</span>
             <button class="drawer-close" type="button" data-disclosure-close="puzzle-list" aria-label="Close tags" hidden>×</button>
           </div>
           <div id="filter-groups"></div>
@@ -153,7 +154,7 @@ function cataloguePage() {
       </section>
     </main>
     <script src="data/puzzles.js?v=20261225b"></script>
-    <script src="assets/app.js?v=20261225d"></script>`,
+    <script src="assets/app.js?v=20261226-tags"></script>`,
   });
 }
 

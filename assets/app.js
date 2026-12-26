@@ -34,21 +34,49 @@
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
 
-  function tagCounts() {
+  function tagCounts(items) {
     const counts = new Map();
-    for (const puzzle of puzzles) {
+    for (const puzzle of items) {
       for (const tag of puzzle.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
     }
-    return [...counts.entries()].sort(([tagA, countA], [tagB, countB]) => countB - countA || tagA.localeCompare(tagB));
+    return counts;
+  }
+
+  // Count only the puzzles still in view. Keep checked tags at the top,
+  // even if a search leaves no matches, so they are easy to remove.
+  function refreshTags(current) {
+    const counts = tagCounts(current);
+    const largest = Math.max(1, ...counts.values());
+    const group = elements.filterGroups;
+    const options = [...group.children].map(label => {
+      const input = label.querySelector("input");
+      const count = counts.get(input.value) || 0;
+      label.querySelector(".option-count").textContent = String(count);
+      label.style.setProperty("--share", (100 * count / largest) + "%");
+      label.toggleAttribute("data-empty", count === 0);
+      return { label, input, count };
+    });
+    options.sort((a, b) => Number(b.input.checked) - Number(a.input.checked) ||
+      b.count - a.count || a.input.value.localeCompare(b.input.value));
+    if (options.every(({ label }, i) => label === group.children[i])) return;
+
+    const focus = group.contains(document.activeElement) ? document.activeElement : null;
+    group.replaceChildren(...options.map(({ label }) => label));
+    if (focus) {
+      focus.focus({ preventScroll: true });
+      focus.closest("label").scrollIntoView({ block: "nearest" });
+    } else {
+      elements.filters.scrollTop = 0;
+    }
   }
 
   function renderFilters() {
-    elements.filterGroups.innerHTML = tagCounts().map(([tag, count]) => `
+    elements.filterGroups.innerHTML = [...tagCounts(puzzles).keys()].map(tag => `
       <label class="filter-option">
         <input type="checkbox" value="${escapeHtml(tag)}">
         <span class="fake-check" aria-hidden="true"></span>
         <span>${escapeHtml(tag)}</span>
-        <span class="option-count">${count}</span>
+        <span class="option-count"></span>
       </label>`).join("");
 
     elements.filterGroups.addEventListener("change", (event) => {
@@ -120,6 +148,7 @@
 
   function render() {
     const current = filteredPuzzles();
+    refreshTags(current);
     elements.rows.innerHTML = current.map(rowMarkup).join("");
     elements.cards.innerHTML = current.map(cardMarkup).join("");
     elements.cards.className = elements.grids.checked ? "puzzle-cards with-grids" : "puzzle-cards";

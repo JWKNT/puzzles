@@ -64,7 +64,10 @@ test("all puzzle pages preserve content and remove LMD-only metadata", async () 
     assert.match(html, /class="site-mark"[^>]*marks\/puzzles\.png/);
     assert.equal((html.match(/class="site-divider puzzle-divider"/g) || []).length, 1, puzzle.slug);
     const article = html.match(/<article class="puzzle-content">\n([\s\S]*?)\n      <\/article>/)[1];
+    assert.match(article, /^<div class="puzzle-rules">[\s\S]+<\/div><!-- \/puzzle-rules -->\n<div class="puzzle-sheet">/);
     const withoutFrame = article
+      .replace('<div class="puzzle-rules">\n', '')
+      .replace('</div><!-- /puzzle-rules -->\n', '')
       .replace('<div class="puzzle-sheet">\n', '')
       .replace(/<div class="site-divider puzzle-divider"[^>]*><img[^>]*><\/div>\n/, '')
       .replace('<div class="puzzle-sheet-body">', '')

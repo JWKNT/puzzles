@@ -81,7 +81,7 @@ ${previewTags(title, description, canonical, image)}` : ""}    <link rel="icon" 
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261110-sweep">
+    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261225">
   </head>
   <body class="${bodyClass}" data-site-tone="ochre">
     <header class="site-header site-header--identity">
@@ -131,8 +131,10 @@ function cataloguePage() {
         </aside>
 
         <section class="results" id="puzzle-list" tabindex="-1">
-          <p class="result-status" id="result-status" role="status" aria-live="polite"></p>
-          <div class="active-chips" id="active-chips" aria-label="Active filters"></div>
+          <div class="filter-summary">
+            <div class="active-chips" id="active-chips" aria-label="Active filters"></div>
+            <p class="result-status" id="result-status" role="status" aria-live="polite"></p>
+          </div>
           <div class="puzzle-table-wrap">
             <table class="puzzle-table ui-table">
               <thead>
@@ -150,7 +152,7 @@ function cataloguePage() {
       </section>
     </main>
     <script src="data/puzzles.js"></script>
-    <script src="assets/app.js?v=20261002-filter-focus"></script>`,
+    <script src="assets/app.js?v=20261225"></script>`,
   });
 }
 
@@ -176,13 +178,11 @@ function puzzlePage(puzzle, index) {
     bodyClass: "detail-page",
     body: `    <main class="detail-shell">
       <header class="puzzle-header">
-        <div>
-          <h1>${escapeHtml(puzzle.title)}</h1>
-          <time datetime="${escapeHtml(puzzle.published)}">${escapeHtml(formatDate(puzzle.published))}</time>
-        </div>
+        <h1>${escapeHtml(puzzle.title)}</h1>
+        <div class="detail-tags" aria-label="Puzzle types">${tagMarkup(tags)}</div>
+        <time datetime="${escapeHtml(puzzle.published)}">${escapeHtml(formatDate(puzzle.published))}</time>
         <a class="source-link" href="${escapeHtml(puzzle.sourceUrl)}" target="_blank" rel="noreferrer">Original <span class="ui-link-arrow" aria-hidden="true"></span></a>
       </header>
-      <div class="detail-tags" aria-label="Puzzle types">${tagMarkup(tags)}</div>
       <article class="puzzle-content">
 ${content}
       </article>

@@ -112,6 +112,7 @@
     elements.table.hidden = current.length === 0;
     elements.cards.hidden = current.length === 0;
     elements.empty.hidden = current.length !== 0;
+    elements.status.className = state.tags.size || state.query.trim() ? "result-status" : "sr-only";
     elements.status.textContent = `${current.length} puzzle${current.length === 1 ? "" : "s"} shown`;
     renderChips();
     syncUrl();

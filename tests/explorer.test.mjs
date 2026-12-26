@@ -76,9 +76,11 @@ test("filter updates preserve a catalogue's same-page fragment", () => {
 
 test("selecting a row tag moves focus to its new active-filter control", () => {
   const ui = explorer();
+  assert.equal(ui.get("#result-status").className, "sr-only");
   const tag = ui.get("#puzzle-rows").querySelectorAll("[data-tag]").find((button) => button.dataset.tag === "Arrow");
   ui.click(tag);
   assert.equal(ui.get("#result-status").textContent, "1 puzzle shown");
+  assert.equal(ui.get("#result-status").className, "result-status");
   assert.equal(ui.document.activeElement?.dataset.removeTag, "Arrow");
   assert.notEqual(ui.document.activeElement, tag, "focus does not stay on the removed row node");
 });

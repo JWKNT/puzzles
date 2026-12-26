@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="assets/styles.css?v=20261110-sweep">
+    <link rel="stylesheet" href="assets/styles.css?v=20261225">
   </head>
   <body class="catalogue-page" data-site-tone="ochre">
     <header class="site-header site-header--identity">
@@ -60,8 +60,10 @@
         </aside>
 
         <section class="results" id="puzzle-list" tabindex="-1">
-          <p class="result-status" id="result-status" role="status" aria-live="polite"></p>
-          <div class="active-chips" id="active-chips" aria-label="Active filters"></div>
+          <div class="filter-summary">
+            <div class="active-chips" id="active-chips" aria-label="Active filters"></div>
+            <p class="result-status" id="result-status" role="status" aria-live="polite"></p>
+          </div>
           <div class="puzzle-table-wrap">
             <table class="puzzle-table ui-table">
               <thead>
@@ -79,6 +81,6 @@
       </section>
     </main>
     <script src="data/puzzles.js"></script>
-    <script src="assets/app.js?v=20261002-filter-focus"></script>
+    <script src="assets/app.js?v=20261225"></script>
   </body>
 </html>

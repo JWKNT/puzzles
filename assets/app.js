@@ -73,8 +73,9 @@
 
   const tagsMarkup = (tags) => tags.map((tag) => `<button class="type-tag" type="button" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`).join("");
 
-  function rowMarkup(puzzle) {
-    return `<tr>
+  function rowMarkup(puzzle, index, results) {
+    const startsYear = state.sort !== "title" && index > 0 && puzzle.year !== results[index - 1].year;
+    return `<tr${startsYear ? ' class="year-start"' : ''}>
       <td><a class="puzzle-name" href="${escapeHtml(puzzle.slug)}/">${escapeHtml(puzzle.title)}</a></td>
       <td><div class="row-tags">${tagsMarkup(puzzle.tags)}</div></td>
       <td><time datetime="${escapeHtml(puzzle.published)}">${escapeHtml(formatDate(puzzle.published))}</time></td>

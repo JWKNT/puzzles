@@ -51,8 +51,8 @@ function explorer(query = "") {
   const location = new URL(`https://jehlp.net/puzzles/${query}`);
   vm.runInNewContext(source, {
     window: { PUZZLES: [
-      { title: "First", slug: "first", published: "2026-01-01", tags: ["Sudoku", "Arrow"] },
-      { title: "Second", slug: "second", published: "2026-01-02", tags: ["Sudoku"] },
+      { title: "First", slug: "first", published: "2025-12-31", year: 2025, tags: ["Sudoku", "Arrow"] },
+      { title: "Second", slug: "second", published: "2026-01-02", year: 2026, tags: ["Sudoku"] },
     ] },
     document,
     URLSearchParams,
@@ -119,4 +119,17 @@ test("diagram view keeps sorting and filtering, and its URL restores the view", 
   toggle.checked = true;
   toggle.fire("change");
   assert.equal(ui.location.searchParams.get("view"), "grids");
+});
+
+test("year dividers follow the visible rows only in date order", () => {
+  for (const order of ["newest", "oldest"]) {
+    const ui = explorer(`?sort=${order}`);
+    const rows = ui.get("#puzzle-rows");
+    const next = order === "newest" ? "first" : "second";
+    assert.match(rows.innerHTML, new RegExp(`<tr class="year-start">\\s*<td><a class="puzzle-name" href="${next}/"`));
+    ui.get("#puzzle-search").value = "First";
+    ui.get("#puzzle-search").fire("input");
+    assert.doesNotMatch(rows.innerHTML, /year-start/);
+  }
+  assert.doesNotMatch(explorer("?sort=title").get("#puzzle-rows").innerHTML, /year-start/);
 });

@@ -81,7 +81,7 @@ ${previewTags(title, description, canonical, image)}` : ""}    <link rel="icon" 
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
     <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/components.css">
     <script src="https://jehlp.net/site-theme/v2/components.js" defer></script>
-    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261225b">
+    <link rel="stylesheet" href="${assetPrefix}assets/styles.css?v=20261225c">
   </head>
   <body class="${bodyClass}" data-site-tone="ochre">
     <header class="site-header site-header--identity">
@@ -153,7 +153,7 @@ function cataloguePage() {
       </section>
     </main>
     <script src="data/puzzles.js?v=20261225b"></script>
-    <script src="assets/app.js?v=20261225b"></script>`,
+    <script src="assets/app.js?v=20261225c"></script>`,
   });
 }
 
